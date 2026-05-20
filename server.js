@@ -187,18 +187,36 @@ app.post('/api/users', (req, res) => {
 // Update User Info
 app.put('/api/users/:id', (req, res) => {
     if (!req.session.userId) return res.status(401).json({ error: "Unauthorized" });
-    if (req.session.role !== 'admin') return res.status(403).json({ error: "Access denied" });
+    
+    // Only admin or the user themselves can update
+    if (req.session.role !== 'admin' && req.session.userId !== req.params.id) {
+        return res.status(403).json({ error: "Access denied" });
+    }
 
     const { fullName, email, role, username } = req.body;
-    
-    db.run(
-        "UPDATE users SET fullName = ?, email = ?, role = ?, username = ? WHERE id = ?",
-        [fullName, email, role, username, req.params.id],
-        function(err) {
-            if (err) return res.status(500).json({ error: err.message });
-            res.json({ success: true });
-        }
-    );
+
+    // Retrieve the user from DB first to get their current role (in case non-admin is trying to modify role)
+    db.get("SELECT role FROM users WHERE id = ?", [req.params.id], (err, row) => {
+        if (err) return res.status(500).json({ error: err.message });
+        if (!row) return res.status(404).json({ error: "User not found" });
+
+        // Non-admins cannot change roles
+        const targetRole = req.session.role === 'admin' ? role : row.role;
+
+        db.run(
+            "UPDATE users SET fullName = ?, email = ?, role = ?, username = ? WHERE id = ?",
+            [fullName, email, targetRole, username, req.params.id],
+            function(err) {
+                if (err) {
+                    if (err.message.includes('UNIQUE constraint failed')) {
+                        return res.status(400).json({ error: "Username is already taken." });
+                    }
+                    return res.status(500).json({ error: err.message });
+                }
+                res.json({ success: true });
+            }
+        );
+    });
 });
 
 app.put('/api/users/:id/password', (req, res) => {

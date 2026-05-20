@@ -1521,15 +1521,42 @@ export default function App() {
               )}
            </div>
            
-           <div className="flex items-center gap-4">
-              <div className="text-right hidden md:block">
-                  <div className="text-xs font-bold text-white">{currentUser?.fullName}</div>
-                  <div className="text-[10px] text-slate-500 uppercase">{currentUser?.role}</div>
-              </div>
-              <div className="h-8 w-8 rounded-full bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center text-xs font-bold shadow-lg shadow-cyan-900/30">
-                  <img src="logos/logo-bg.png" alt="" />
-              </div>
-           </div>
+<div className="flex items-center gap-4">
+  <div className="text-right hidden md:block">
+    <div className="text-sm font-semibold text-white">
+      {currentUser?.fullName}
+    </div>
+
+    <div className="text-[11px] text-cyan-400 uppercase tracking-wider">
+      {currentUser?.role}
+    </div>
+  </div>
+
+  <div
+    className="
+      relative
+      h-11 w-11
+      rounded-full
+      overflow-hidden
+      border border-cyan-400/30
+      bg-black/40
+      backdrop-blur-md
+      shadow-[0_0_18px_rgba(34,211,238,0.35)]
+      flex items-center justify-center
+      transition-all duration-300
+      hover:scale-105
+    "
+  >
+    <img
+      src="logos/netsentry.png"
+      alt="NetSentry"
+      className="
+        h-full w-full
+        object-cover
+      "
+    />
+  </div>
+</div>
         </header>
 
         {/* Scrollable Content */}
@@ -3105,9 +3132,33 @@ export default function App() {
                           <div className="bg-slate-900 border border-slate-700 rounded-xl p-6 shadow-xl relative overflow-hidden">
                               <div className="absolute top-0 left-0 w-full h-24 bg-gradient-to-r from-blue-600 to-cyan-500 opacity-20"></div>
                               <div className="relative flex flex-col items-center mb-6 pt-4">
-                                  <div className="w-20 h-20 rounded-full bg-slate-800 border-4 border-slate-900 shadow-xl flex items-center justify-center text-2xl font-bold text-cyan-400 mb-3">
-                                      {currentUser?.username.substring(0, 2).toUpperCase()}
-                                  </div>
+                                 <div className="flex items-center gap-4">
+
+  <div
+    className="
+      relative
+      h-16 w-16
+      rounded-full
+      overflow-hidden
+      border border-cyan-400/30
+      bg-black/40
+      backdrop-blur-md
+      shadow-[0_0_18px_rgba(34,211,238,0.35)]
+      flex items-center justify-center
+      transition-all duration-300
+      hover:scale-105
+    "
+  >
+    <img
+      src="logos/netsentry.png"
+      alt="NetSentry"
+      className="
+        h-full w-full
+        object-cover
+      "
+    />
+  </div>
+</div>
                                   <h2 className="text-xl font-bold text-white">{currentUser?.fullName}</h2>
                                   <span className="bg-cyan-900/30 text-cyan-400 px-3 py-1 rounded-full text-xs font-mono border border-cyan-900/50 mt-2 uppercase">{currentUser?.role}</span>
                               </div>
@@ -3367,10 +3418,14 @@ export default function App() {
                               <input type="checkbox" checked={smtpConfig.enabled} onChange={e => setSmtpConfig({...smtpConfig, enabled: e.target.checked})} />
                               <span className="text-sm font-bold text-slate-300">Auto-Email Results</span>
                           </label>
-                          <button onClick={async () => {
-                              const res = await fetch(`${API_URL}/settings/smtp`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(smtpConfig), credentials: 'include' });
-                              if (res.ok) addLog('success', 'SMTP settings updated.');
-                          }} className="bg-cyan-600 px-6 py-2 rounded font-bold text-sm">Save Engine Config</button>
+                          <button 
+                              onClick={handleSaveSmtp}
+                              disabled={isSavingSmtp}
+                              className="px-6 py-2 bg-cyan-600 hover:bg-cyan-500 disabled:opacity-50 text-white rounded-lg text-sm font-bold transition-colors flex items-center gap-2"
+                          >
+                              {isSavingSmtp ? <RefreshCw className="w-4 h-4 animate-spin"/> : <Save className="w-4 h-4"/>}
+                              Save Engine Config
+                          </button>
                                                                     <button 
                                               onClick={handleTestSmtp}
                                               disabled={isTestingSmtp}
@@ -3391,11 +3446,29 @@ export default function App() {
               <div className="max-w-4xl mx-auto space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
                   <div className="text-center space-y-4 py-8">
                       <div className="inline-block p-4 rounded-full bg-slate-900 border border-slate-800 shadow-2xl">
+<div
+  className="
+    flex items-center justify-center
+    w-16 h-16 md:w-20 md:h-20
+    rounded-2xl
+    bg-black/40
+    border border-green-500/20
+    backdrop-blur-md
+    shadow-[0_0_25px_rgba(0,255,120,0.15)]
+  "
+>
   <img
     src="logos/netsentry.png"
     alt="NetSentry Logo"
-    className="w-18 h-18 object-contain"
+    className="
+      w-12 h-12 md:w-14 md:h-14
+      object-contain
+      drop-shadow-[0_0_10px_rgba(0,255,120,0.5)]
+      hover:scale-105
+      transition-all duration-300
+    "
   />
+</div>
 </div>
 
                       <h1 className="text-4xl font-bold text-white tracking-tight">NetSentry SecOps <span className="text-cyan-400">v3.1</span></h1>
